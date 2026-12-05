@@ -25,7 +25,7 @@ npm test
 npm run verify:clean
 ```
 
-Browser tests use an installed Google Chrome through Playwright. Chrome is only needed for tests and the review screenshot; installation, building, and previewing do not need Chrome. `verify:clean` copies the source to a temporary folder, installs from the lockfile, builds it, and serves and requests the generated pages. It does not reuse this folder's `node_modules` or `dist`.
+Browser tests use an installed Google Chrome through Playwright. Chrome is only needed for the automated browser checks and the optional review transcript preview; installation, building, and previewing do not need Chrome. `verify:clean` copies the source to a temporary folder, installs from the lockfile, builds it, and serves and requests the generated pages. It does not reuse this folder's `node_modules` or `dist`.
 
 ## Pages and deployment
 
@@ -127,19 +127,19 @@ The benefit is a more useful page during outages; the tradeoff is more state and
 
 ### 5. Maintainability review and evaluation
 
-For the AI review, I shared the HTTP-status and response-validation excerpt from `RepoPanel.loadActivity()` in `src/assets/repo-panel.js`, using the exact prompt in the assignment. This excerpt comes from the Web Component itself. The full prompt, excerpt, and response are preserved in [docs/ai-review.html](docs/ai-review.html). The image below is a browser screenshot of that saved Codex response, rather than a screenshot of a chat interface.
+I shared the part of `RepoPanel.loadActivity()` in `src/assets/repo-panel.js` that checks GitHub's HTTP response and validates the returned data. I used the review prompt from the assignment. The screenshot below shows the full AI response from the conversation. The prompt, code excerpt, and response are also saved in [docs/ai-review.html](docs/ai-review.html).
 
-![AI maintainability review: exact prompt, excerpt, and full response](docs/ai-review.png)
+![Screenshot of the AI's maintainability review](docs/ai-review.png)
 
-The AI identified checking HTTP status and validating response fields before use as a useful maintenance choice. That matches `loadActivity()`: `response.ok` is checked before reading successful data, and the next condition checks the repository identity, push date, default branch, and language. It recommended extracting that compound condition into `isRepositoryData(data, repository)` while keeping the error handling in the request method.
+The AI pointed out that checking the HTTP status and validating the fields makes the code easier to maintain. That matches my code: `loadActivity()` checks `response.ok` first, then checks the repository name, push date, default branch, and language. Its main suggestion was to move the long validation condition into a helper called `isRepositoryData(data, repository)` and keep the error handling in `loadActivity()`.
 
-I would adopt that suggestion when changing the API fields, keeping the helper in `src/assets/repo-panel.js`. The current condition is long enough that a name would make the request flow easier to follow. Passing the expected repository as an argument would also keep the validation independent of the element's DOM state. The tradeoff is another function to read, and there is only one caller today. This is a written evaluation; the current implementation still keeps the checks inline.
+I would use that suggestion the next time I change the API fields. The condition is getting long, and a helper would make the request method easier to follow. I would keep it in the same file and pass in the expected repository name. The downside is having another function to look through even though only one method uses it. I haven't made this change yet; the checks are still inside `loadActivity()`.
 
-The AI also said it needed the rest of the method to assess recovery and rendering. The surrounding code supplies that context: `catch` preserves the current result and offers retry, `finally` restores the request control, and the successful result uses `textContent`. Before extracting validation, I would check valid data, the wrong repository, invalid dates, blank and overlong branches, null language, and unsupported field types. Then I would rerun the existing malformed-JSON, HTTP-error, safe-text rendering, loading, and retry browser checks. The visitor's messages and recovery behavior should remain the same.
+The AI also noted that the excerpt doesn't show how errors and retries work. In the rest of the method, `catch` keeps the last result visible and offers a retry, `finally` enables the request button again, and API values are displayed with `textContent`. Before moving the validation into a helper, I would check valid data, the wrong repository, invalid dates, blank or overlong branch names, a null language, and unsupported field types. Then I would rerun the existing browser checks for loading, malformed JSON, HTTP errors, safe text rendering, and retry. The messages and behavior should stay the same after the change.
 
 ## Remaining submission work
 
-1. Review the walkthrough wording and the AI response screenshot before submitting. The screenshot shows the saved AI response in a browser, as labeled above.
+1. Review the walkthrough wording and the screenshot of the AI response before submitting.
 2. Commit and push the updated README, requirement/testing notes, deployment checker, deployed screenshots, and four-line `links.txt` manually.
 3. Wait for Netlify to finish rebuilding after that push, then confirm the links and README evidence are available publicly. The site source itself has not changed during the deployed checks.
 4. Submit `links.txt` to Gradescope and keep the site and repository public through grading.

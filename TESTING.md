@@ -59,4 +59,4 @@ The command compares the finished output and runs the same five browser test gro
 
 ## AI review evidence
 
-`docs/ai-review.html` preserves the exact assignment prompt, the shared excerpt, and the saved Codex response. `npm run capture:review` captures it in Chrome as `docs/ai-review.png`, which is embedded in README. This is a screenshot of the response transcript displayed in a browser, not an imitation of chat UI. Review it before committing. If an original chat-interface screenshot is required by the instructor, replace the image with that screenshot.
+`docs/ai-review.png` is the screenshot of the AI response from the conversation, embedded in README answer 5. The full response is readable in one image. `docs/ai-review.html` also keeps a text copy of the assignment prompt, shared code excerpt, and response. The optional `npm run capture:review` command saves a preview of that transcript to `artifacts/local/ai-review-transcript.png`, so it does not overwrite the conversation screenshot.

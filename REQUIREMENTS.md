@@ -75,7 +75,7 @@ This checklist covers every required item in the pasted instructions, which the 
 | Q3: select one option | Selected HTTP errors: why `fetch()` resolves a 404, where `response.ok` is checked, and visitor feedback. |
 | Q4: select one scenario, design and technical proposal | Selected API unavailability: dated cross-visit cache proposal, source files, age/validation rules, visitor benefit, tradeoff, and tests. Clearly labeled unimplemented. |
 | Q5: short excerpt from an allowed source and exact AI review prompt | The excerpt is the HTTP/status and response-validation code in the Web Component's `loadActivity()` method, preserved with the exact prompt in `docs/ai-review.html`. |
-| Readable screenshot of AI response in README and repository | `docs/ai-review.png`, a real browser screenshot of the saved response, embedded in README. It is explicitly labeled a saved-response transcript rather than original chat UI. If the instructor wants chat UI specifically, the owner must replace it. |
+| Readable screenshot of AI response in README and repository | `docs/ai-review.png` shows the full AI response from the conversation and is embedded in README answer 5. The prompt, excerpt, and response are also saved as text in `docs/ai-review.html`. |
 | Check AI reasoning, cite supporting/contradicting code, evaluate suggestion, describe tests | Answer 5 checks the inline validation and the surrounding error/retry/safe-rendering code, evaluates extracting a named validation function, explains its tradeoff, and lists field-validation and browser checks. |
 
 ## Deliverables

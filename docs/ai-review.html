@@ -10,7 +10,7 @@ pre { white-space: pre-wrap; padding: 18px; background: #eef2f6; font: 15px/1.5 
 .note { color: #46566a; font-size: 15px; border-bottom: 1px solid #ccd4df; padding-bottom: 18px; }
 </style>
 <h1>Codex maintainability review</h1>
-<p class="note">Saved response for HW6, November 27, 2026. This page is a transcript of the review, displayed in a browser for a readable screenshot. It does not imitate a chat interface.</p>
+<p class="note">AI review for HW6, December 5, 2026. This page keeps a text copy of the prompt, code excerpt, and response. The screenshot from the conversation is saved separately as <a href="ai-review.png">ai-review.png</a>.</p>
 <h2>Prompt</h2>
 <p>Review this code from my portfolio for maintainability. Suppose another developer needs to change or extend it next month. Identify one thing that already makes it easy to maintain and suggest one specific improvement. Explain the benefit, one tradeoff, and how I could verify that the behavior still works. Base your review on the code I shared, and tell me if you need more context.</p>
 <h2>Shared excerpt: loadActivity() in src/assets/repo-panel.js</h2>
@@ -28,8 +28,9 @@ if (typeof data?.full_name !== "string" ||
     throw new Error("GitHub sent an unexpected response. Try again or use the source link.");
 }</pre>
 <h2>Codex response</h2>
-<p><strong>What helps:</strong> The code checks HTTP status and validates the response fields before using them. The repository identity check is especially useful: a structurally valid response for the wrong repository is still rejected. A maintainer can see which fields the component expects, and HTTP errors have a different explanation from unexpected data.</p>
-<p><strong>One improvement:</strong> Move the compound response-shape condition into a named function, such as <code>isRepositoryData(data, repository)</code>. Pass the expected repository explicitly and keep the existing checks. The function can return a boolean, leaving the current error message and throw in <code>loadActivity()</code>.</p>
-<p><strong>Benefit and tradeoff:</strong> A named validation function would make the request handler easier to scan and give field validation a focused place to change when the API requirements change. The tradeoff is another function to navigate to. Keeping it in the same file would keep that cost small for this component.</p>
-<p><strong>Verification:</strong> Check a valid response, the wrong repository, an invalid date, a blank or overlong branch, a null language, and an unsupported language type. Repeat the component's HTTP-error, malformed-JSON, failure-and-retry, and success checks to confirm that extracting the condition preserves its behavior. I would need the rest of <code>loadActivity()</code> to assess error recovery and DOM rendering; this excerpt alone does not show those parts.</p>
+<p>The response checks make this code easier to maintain. You check <code>response.ok</code> before using the data, then validate the fields the component needs. Checking <code>full_name</code> is especially useful because a response could have the right fields but belong to the wrong repository.</p>
+<p>One improvement I’d suggest is moving the long validation condition into a helper called <code>isRepositoryData(data, repository)</code>. Keep the error message and <code>throw</code> inside <code>loadActivity()</code>. That would make the request flow easier to follow and give you one place to update the validation if you need different GitHub fields later.</p>
+<p>The tradeoff is having another function to look through, especially since there’s only one caller right now. Keeping the helper in the same file would make that manageable.</p>
+<p>Before changing it, I’d check that the helper accepts valid data and rejects the wrong repository, an invalid date, a blank or overlong branch, and an unsupported language type. It should still accept <code>null</code> for the language. Then I’d repeat the component’s success, HTTP-error, malformed-JSON, and failure/retry checks to make sure the behavior stays the same.</p>
+<p>The excerpt shows the response checking clearly. Assessing how errors appear to visitors and how retry works also requires reviewing the surrounding method.</p>
 </html>
